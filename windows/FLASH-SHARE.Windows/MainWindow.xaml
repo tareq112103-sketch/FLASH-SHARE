@@ -1,7 +1,7 @@
 <Window x:Class="FlashShare.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="FLASH SHARE" Height="680" Width="1080" MinHeight="560" MinWidth="850"
+        Title="FLASH SHARE" Icon="{StaticResource FlashShareWindowIcon}" Height="680" Width="1080" MinHeight="560" MinWidth="850"
         WindowStartupLocation="CenterScreen" Background="#F3F6FB">
   <Grid Margin="28">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
