@@ -8,5 +8,6 @@
     <AssemblyName>FLASH-SHARE</AssemblyName>
     <RootNamespace>FlashShare.Windows</RootNamespace>
     <Version>1.0.0</Version>
+    <ApplicationIcon>flashshare.ico</ApplicationIcon>
   </PropertyGroup>
 </Project>
