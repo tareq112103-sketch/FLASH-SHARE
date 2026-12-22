@@ -4,6 +4,14 @@
              StartupUri="MainWindow.xaml">
   <Application.Resources>
     <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+    <DrawingImage x:Key="FlashShareWindowIcon">
+      <DrawingImage.Drawing>
+        <DrawingGroup>
+          <GeometryDrawing Brush="#123B9A" Geometry="M 2,2 L 30,2 Q 34,2 34,6 L 34,30 Q 34,34 30,34 L 6,34 Q 2,34 2,30 Z"/>
+          <GeometryDrawing Brush="#FFD21F" Geometry="M 20,4 L 10,20 L 17,20 L 14,31 L 27,14 L 20,14 Z"/>
+        </DrawingGroup>
+      </DrawingImage.Drawing>
+    </DrawingImage>
     <Style TargetType="Button">
       <Setter Property="Padding" Value="14,9"/>
       <Setter Property="Margin" Value="4"/>
