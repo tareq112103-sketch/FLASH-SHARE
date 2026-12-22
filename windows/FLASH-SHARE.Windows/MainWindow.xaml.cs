@@ -6,7 +6,7 @@ namespace FlashShare.Windows;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    private PairingServer? _pairingServer;\n    private QrPairWindow? _qrWindow;\n\n    public MainWindow()
     {
         InitializeComponent();
         Loaded += async (_, _) => await CheckForUpdateAsync();
