@@ -23,6 +23,7 @@ object ReleaseUpdater {
                 setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
             }
             try {
+                if (connection.responseCode == HttpURLConnection.HTTP_NOT_FOUND) return ReleaseInfo("", "", "")
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
                 val release = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
                 val latestTag = release.optString("tag_name").removePrefix("v")
