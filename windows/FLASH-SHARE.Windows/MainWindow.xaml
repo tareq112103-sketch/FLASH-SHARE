@@ -6,6 +6,9 @@
   <Grid Margin="28">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <DockPanel>
+      <Border Width="52" Height="52" CornerRadius="13" Background="#123B9A" Margin="0,0,14,0" VerticalAlignment="Center">
+        <TextBlock Text="⚡" FontSize="34" FontWeight="Bold" Foreground="#FFD21F" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
       <StackPanel>
         <TextBlock Text="FLASH SHARE" FontSize="30" FontWeight="Bold" Foreground="#172554"/>
         <TextBlock Text="Fast, simple file sharing between Windows and Android" Foreground="#64748B" FontSize="14"/>
