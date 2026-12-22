@@ -52,7 +52,7 @@ private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
 
     LaunchedEffect(Unit) {
         val result = withContext(Dispatchers.IO) { ReleaseUpdater.checkLatest(context) }
-        updateInfo = result
+        updateInfo = result?.takeIf { it.version.isNotBlank() }
         updateChecked = true
         if (result == null) updateError = "Could not check GitHub for updates. Please check your internet connection."
     }
