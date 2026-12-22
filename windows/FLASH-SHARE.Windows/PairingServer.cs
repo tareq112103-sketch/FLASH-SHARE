@@ -9,7 +9,7 @@ public sealed class PairingServer : IDisposable
 {
     private readonly TcpListener _listener;
     private readonly string _token;
-    private readonly CancellationTokenSource _stop = new();
+    private readonly CancellationTokenSource _stop = new();\n    private readonly long _expiresAt = DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeSeconds();\n    private int _hasPaired;
     private readonly Task _loop;
 
     public int Port { get; }
@@ -25,7 +25,7 @@ public sealed class PairingServer : IDisposable
         _loop = Task.Run(ListenAsync);
     }
 
-    public event Action? DevicePaired;\n\n    public string QrPayload => $"flashshare://pair?host={Host}&port={Port}&token={_token}";
+    public event Action? DevicePaired;\n\n    public string QrPayload => $"flashshare://pair?host={Host}&port={Port}&token={_token}&expires={_expiresAt}";
 
     private async Task ListenAsync()
     {
