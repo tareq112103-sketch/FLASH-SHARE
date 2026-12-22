@@ -25,7 +25,7 @@ public sealed class PairingServer : IDisposable
         _loop = Task.Run(ListenAsync);
     }
 
-    public string QrPayload => $"flashshare://pair?host={Host}&port={Port}&token={_token}";
+    public event Action? DevicePaired;\n\n    public string QrPayload => $"flashshare://pair?host={Host}&port={Port}&token={_token}";
 
     private async Task ListenAsync()
     {
@@ -63,7 +63,7 @@ public sealed class PairingServer : IDisposable
                 var valid = parts.Length >= 2 && parts[0] == "POST" &&
                     parts[1].StartsWith("/pair?token=", StringComparison.Ordinal) &&
                     CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(_token));
-                var body = valid ? "Paired with FLASH SHARE Windows device." : "Pairing rejected.";
+                if (valid) DevicePaired?.Invoke();\n                var body = valid ? "Paired with FLASH SHARE Windows device." : "Pairing rejected.";
                 var bytes = Encoding.UTF8.GetBytes(body);
                 var status = valid ? "200 OK" : "403 Forbidden";
                 var header = Encoding.ASCII.GetBytes($"HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: {bytes.Length}\r\nConnection: close\r\n\r\n");
