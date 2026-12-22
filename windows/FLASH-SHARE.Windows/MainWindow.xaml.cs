@@ -6,7 +6,10 @@ namespace FlashShare.Windows;
 
 public partial class MainWindow : Window
 {
-    private PairingServer? _pairingServer;\n    private QrPairWindow? _qrWindow;\n\n    public MainWindow()
+    private PairingServer? _pairingServer;
+    private QrPairWindow? _qrWindow;
+
+    public MainWindow()
     {
         InitializeComponent();
         Loaded += async (_, _) => await CheckForUpdateAsync();
@@ -28,9 +31,35 @@ public partial class MainWindow : Window
             "FLASH SHARE", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    private void Qr_Click(object sender, RoutedEventArgs e) =>
-        MessageBox.Show("QR pairing will be connected to the Android app in the next implementation stage.",
-            "FLASH SHARE", MessageBoxButton.OK, MessageBoxImage.Information);
+    private void Qr_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_qrWindow is not null) { _qrWindow.Activate(); return; }
+            _pairingServer = new PairingServer();
+            _pairingServer.DevicePaired += () => Dispatcher.Invoke(() =>
+            {
+                StatusText.Text = "Android device paired successfully.";
+                _qrWindow?.Close();
+            });
+            _qrWindow = new QrPairWindow(_pairingServer.QrPayload) { Owner = this };
+            _qrWindow.Closed += (_, _) =>
+            {
+                _qrWindow = null;
+                _pairingServer?.Dispose();
+                _pairingServer = null;
+            };
+            StatusText.Text = $"Waiting for Android to scan the QR code at {_pairingServer.Host}…";
+            _qrWindow.Show();
+        }
+        catch (Exception ex)
+        {
+            _pairingServer?.Dispose();
+            _pairingServer = null;
+            MessageBox.Show($"Could not start QR pairing: {ex.Message}", "FLASH SHARE",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     private static async Task CheckForUpdateAsync()
     {
