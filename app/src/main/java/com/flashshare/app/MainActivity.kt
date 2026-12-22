@@ -1,6 +1,14 @@
 package com.flashshare.app
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,6 +45,37 @@ private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
     val peers by vm.peers.collectAsState()
     val history by vm.history.collectAsState()
     val status by vm.status.collectAsState()
+    val context = LocalContext.current
+    var updateInfo by remember { mutableStateOf<ReleaseInfo?>(null) }
+    var updateChecked by remember { mutableStateOf(false) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val result = withContext(Dispatchers.IO) { ReleaseUpdater.checkLatest(context) }
+        updateInfo = result
+        updateChecked = true
+        if (result == null) updateError = "Could not check GitHub for updates. Please check your internet connection."
+    }
+
+    updateInfo?.let { release ->
+        AlertDialog(
+            onDismissRequest = { updateInfo = null },
+            title = { Text("FLASH SHARE update available") },
+            text = { Text("Version ${release.version} is available. Would you like to download it from GitHub?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    ReleaseUpdater.download(context, release)
+                    updateInfo = null
+                }) { Text("Download") }
+            },
+            dismissButton = { TextButton(onClick = { updateInfo = null }) { Text("Later") } }
+        )
+    }
+    updateError?.let { message ->
+        AlertDialog(onDismissRequest = { updateError = null },
+            title = { Text("Update check") }, text = { Text(message) },
+            confirmButton = { TextButton(onClick = { updateError = null }) { Text("OK") } })
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(
         primary = Color(0xFF8B5CF6), secondary = Color(0xFF22D3EE),
