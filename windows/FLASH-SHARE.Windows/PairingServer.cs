@@ -9,11 +9,14 @@ public sealed class PairingServer : IDisposable
 {
     private readonly TcpListener _listener;
     private readonly string _token;
-    private readonly CancellationTokenSource _stop = new();\n    private readonly long _expiresAt = DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeSeconds();\n    private int _hasPaired;
+    private readonly CancellationTokenSource _stop = new();
+    private readonly long _expiresAt = DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeSeconds();
+    private int _hasPaired;
     private readonly Task _loop;
 
     public int Port { get; }
     public string Host { get; }
+    public event Action? DevicePaired;
 
     public PairingServer()
     {
@@ -25,7 +28,7 @@ public sealed class PairingServer : IDisposable
         _loop = Task.Run(ListenAsync);
     }
 
-    public event Action? DevicePaired;\n\n    public string QrPayload => $"flashshare://pair?host={Host}&port={Port}&token={_token}&expires={_expiresAt}";
+    public string QrPayload => $"flashshare://pair?host={Host}&port={Port}&token={_token}&expires={_expiresAt}";
 
     private async Task ListenAsync()
     {
@@ -57,13 +60,21 @@ public sealed class PairingServer : IDisposable
                 string? line;
                 do { line = await reader.ReadLineAsync(); } while (!string.IsNullOrEmpty(line));
                 var parts = request.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                var supplied = parts.Length > 1
-                    ? Uri.UnescapeDataString(parts[1].Split("token=", StringSplitOptions.None).LastOrDefault() ?? "")
-                    : "";
-                var valid = parts.Length >= 2 && parts[0] == "POST" &&
-                    parts[1].StartsWith("/pair?token=", StringComparison.Ordinal) &&
+                var query = parts.Length > 1 ? parts[1].Split('?', 2).ElementAtOrDefault(1) ?? "" : "";
+                var parameters = query.Split('&').Select(p => p.Split('=', 2))
+                    .Where(p => p.Length == 2)
+                    .ToDictionary(p => p[0], p => Uri.UnescapeDataString(p[1]));
+                parameters.TryGetValue("token", out var supplied);
+                var validExpiry = parameters.TryGetValue("expires", out var expiryText) &&
+                    long.TryParse(expiryText, out var expiry) && expiry == _expiresAt &&
+                    DateTimeOffset.UtcNow.ToUnixTimeSeconds() <= expiry;
+                var tokenMatches = supplied is not null &&
                     CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(supplied), Encoding.UTF8.GetBytes(_token));
-                if (valid) DevicePaired?.Invoke();\n                var body = valid ? "Paired with FLASH SHARE Windows device." : "Pairing rejected.";
+                var validRequest = parts.Length >= 2 && parts[0] == "POST" &&
+                    parts[1].StartsWith("/pair?", StringComparison.Ordinal) && validExpiry && tokenMatches;
+                var valid = validRequest && Interlocked.CompareExchange(ref _hasPaired, 1, 0) == 0;
+                if (valid) DevicePaired?.Invoke();
+                var body = valid ? "Paired with FLASH SHARE Windows device." : "Pairing rejected.";
                 var bytes = Encoding.UTF8.GetBytes(body);
                 var status = valid ? "200 OK" : "403 Forbidden";
                 var header = Encoding.ASCII.GetBytes($"HTTP/1.1 {status}\r\nContent-Type: text/plain\r\nContent-Length: {bytes.Length}\r\nConnection: close\r\n\r\n");
