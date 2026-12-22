@@ -1,3 +1,5 @@
+using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -60,8 +62,8 @@ public sealed class PairingServer : IDisposable
                 string? line;
                 do { line = await reader.ReadLineAsync(); } while (!string.IsNullOrEmpty(line));
                 var parts = request.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                var query = parts.Length > 1 ? parts[1].Split('?', 2).ElementAtOrDefault(1) ?? "" : "";
-                var parameters = query.Split('&').Select(p => p.Split('=', 2))
+                var query = parts.Length > 1 ? parts[1].Split(new[] { '?' }, 2, StringSplitOptions.None).ElementAtOrDefault(1) ?? "" : "";
+                var parameters = query.Split('&').Select(p => p.Split(new[] { '=' }, 2, StringSplitOptions.None))
                     .Where(p => p.Length == 2)
                     .ToDictionary(p => p[0], p => Uri.UnescapeDataString(p[1]));
                 parameters.TryGetValue("token", out var supplied);
