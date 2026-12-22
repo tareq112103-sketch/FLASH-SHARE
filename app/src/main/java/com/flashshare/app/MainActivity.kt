@@ -30,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,7 +51,7 @@ private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
     val context = LocalContext.current
     var updateInfo by remember { mutableStateOf<ReleaseInfo?>(null) }
     var updateChecked by remember { mutableStateOf(false) }
-    var updateError by remember { mutableStateOf<String?>(null) }
+    var updateError by remember { mutableStateOf<String?>(null) }\n    var pairingMessage by remember { mutableStateOf<String?>(null) }\n    val scope = rememberCoroutineScope()\n    val qrScanner = rememberLauncherForActivityResult(ScanContract()) { result ->\n        val payload = result.contents\n        if (payload != null) {\n            scope.launch {\n                pairingMessage = "Connecting to Windows device…"\n                val paired = PairingClient.pair(payload)\n                pairingMessage = paired.fold({ "✓ $it" }, { "Pairing failed: ${it.message ?: "Unknown error"}" })\n            }\n        }\n    }
 
     LaunchedEffect(Unit) {
         val result = withContext(Dispatchers.IO) { ReleaseUpdater.checkLatest(context) }
