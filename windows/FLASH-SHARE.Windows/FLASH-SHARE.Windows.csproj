@@ -10,4 +10,4 @@
     <Version>1.0.0</Version>
     <ApplicationIcon>flashshare.ico</ApplicationIcon>
   </PropertyGroup>
-</Project>
+  <ItemGroup>\n    <PackageReference Include="QRCoder" Version="1.6.0" />\n  </ItemGroup>\n</Project>
