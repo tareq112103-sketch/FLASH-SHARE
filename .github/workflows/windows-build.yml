@@ -1,0 +1,37 @@
+name: Build FLASH SHARE for Windows 11
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish Windows 11 app
+        run: dotnet publish windows/FLASH-SHARE.Windows/FLASH-SHARE.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/windows
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLASH-SHARE-Windows-11-x64
+          path: publish/windows/
+          if-no-files-found: error
+          retention-days: 30
