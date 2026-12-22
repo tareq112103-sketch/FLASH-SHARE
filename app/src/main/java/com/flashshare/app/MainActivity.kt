@@ -51,7 +51,19 @@ private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
     val context = LocalContext.current
     var updateInfo by remember { mutableStateOf<ReleaseInfo?>(null) }
     var updateChecked by remember { mutableStateOf(false) }
-    var updateError by remember { mutableStateOf<String?>(null) }\n    var pairingMessage by remember { mutableStateOf<String?>(null) }\n    val scope = rememberCoroutineScope()\n    val qrScanner = rememberLauncherForActivityResult(ScanContract()) { result ->\n        val payload = result.contents\n        if (payload != null) {\n            scope.launch {\n                pairingMessage = "Connecting to Windows device…"\n                val paired = PairingClient.pair(payload)\n                pairingMessage = paired.fold({ "✓ $it" }, { "Pairing failed: ${it.message ?: "Unknown error"}" })\n            }\n        }\n    }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    var pairingMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val qrScanner = rememberLauncherForActivityResult(ScanContract()) { result ->
+        val payload = result.contents
+        if (payload != null) {
+            scope.launch {
+                pairingMessage = "Connecting to Windows device…"
+                val paired = PairingClient.pair(payload)
+                pairingMessage = paired.fold({ "✓ $it" }, { "Pairing failed: ${it.message ?: "Unknown error"}" })
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         val result = withContext(Dispatchers.IO) { ReleaseUpdater.checkLatest(context) }
@@ -161,10 +173,19 @@ private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
                 } else {
                     Text("Quick connect", fontSize = 25.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Spacer(Modifier.height(12.dp))
-                    Text("QR pairing is being prepared. Use Nearby to discover devices on the same Wi-Fi.", color = Color(0xFFA5ABC0))
+                    Text("Scan the QR code shown by FLASH SHARE on Windows. Keep both devices on the same Wi-Fi network.", color = Color(0xFFA5ABC0))
                     Spacer(Modifier.height(18.dp))
-                    Button(onClick = { vm.startDiscovery(); tab = 0 }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Default.Radar, null); Spacer(Modifier.width(8.dp)); Text("Find nearby devices")
+                    Button(onClick = {
+                        val options = ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                            .setPrompt("Scan the FLASH SHARE Windows QR code")
+                            .setBeepEnabled(false).setOrientationLocked(false)
+                        qrScanner.launch(options)
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.QrCodeScanner, null); Spacer(Modifier.width(8.dp)); Text("Scan Windows QR code")
+                    }
+                    pairingMessage?.let {
+                        Spacer(Modifier.height(14.dp))
+                        Text(it, color = if (it.startsWith("✓")) Color(0xFF34D399) else Color(0xFFA5ABC0))
                     }
                 }
             }
