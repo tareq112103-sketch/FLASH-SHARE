@@ -16,7 +16,7 @@
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <Ellipse Width="10" Height="10" Fill="#F59E0B" Margin="0,0,10,0"/>
         <TextBlock x:Name="StatusText" Text="Device discovery and transfer service will connect here." VerticalAlignment="Center" Foreground="#334155"/>
-        <Button Content="Refresh devices" Click="Refresh_Click" Margin="Auto,0,0,0"/>
+        <Button Content="Refresh devices" Click="Refresh_Click" HorizontalAlignment="Right"/>
       </StackPanel>
     </Border>
     <Grid Grid.Row="2">
