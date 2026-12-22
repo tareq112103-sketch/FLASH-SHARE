@@ -3,6 +3,8 @@ package com.flashshare.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +32,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris -> vm.pickFiles(uris) }
     var tab by remember { mutableIntStateOf(0) }
     val peers by vm.peers.collectAsState()
     val history by vm.history.collectAsState()
@@ -72,7 +75,7 @@ private fun FlashShareApp(vm: ShareViewModel = viewModel()) {
                     Text("Send files nearby", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Text("Devices on your Wi-Fi network appear here.", color = Color(0xFFA5ABC0))
                     Spacer(Modifier.height(18.dp))
-                    Button(onClick = { vm.pickFiles() }, modifier = Modifier.fillMaxWidth().height(54.dp)) {
+                    Button(onClick = { filePicker.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth().height(54.dp)) {
                         Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text("Select files to send")
                     }
                     Spacer(Modifier.height(16.dp))
